@@ -1,0 +1,1064 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>حفظ و مرور کل قرآن کریم | ۶۰۴ صفحه با خط عثمان طاها</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Tone.js for gentle sound effects -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+
+  <!-- Google Fonts: Vazirmatn (UI) & Amiri Quran (Fallback) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Amiri:wght@400;700&family=Vazirmatn:wght@300;400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            emeraldDeep: "#0f5132",
+            emeraldMid: "#146c43",
+            emeraldSoft: "#e8f3ee",
+            goldWarm: "#c5a059",
+            goldSoft: "#f6ecd6",
+            paperBg: "#fdfbf7",
+            paperCard: "#fffdf9",
+            inkDark: "#1c2621",
+          },
+          fontFamily: {
+            sans: ["Vazirmatn", "sans-serif"],
+            quran: ["KFGQPC Uthmanic Script HAFS", "Amiri Quran", "Amiri", "serif"],
+          },
+          boxShadow: {
+            mushaf: "0 14px 36px -12px rgba(15, 81, 50, 0.16), 0 4px 14px -4px rgba(197, 160, 89, 0.2)",
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* Uthmanic Script HAFS (خط عثمان طاها) with Amiri Quran fallback */
+    @font-face {
+      font-family: "KFGQPC Uthmanic Script HAFS";
+      src:
+        url("https://cdn.jsdelivr.net/gh/quran/quran.com-frontend-next@master/public/fonts/quran/hafs/uthmanic_hafs/UthmanicHafs1Ver18.woff2") format("woff2"),
+        url("https://fonts.gstatic.com/s/amiriquaran/v12/12a8X6l7rW4bA2K4qM6K7x0f.woff2") format("woff2");
+      font-display: swap;
+    }
+
+    body {
+      background-color: #f4f0e8;
+      background-image:
+        radial-gradient(rgba(197, 160, 89, 0.13) 1px, transparent 1px),
+        radial-gradient(rgba(15, 81, 50, 0.05) 1px, #f4f0e8 1px);
+      background-size: 32px 32px;
+      background-position: 0 0, 16px 16px;
+      color: #1c2621;
+      font-family: "Vazirmatn", sans-serif;
+    }
+
+    /* Mushaf page frame */
+    .mushaf-frame {
+      position: relative;
+      background: linear-gradient(180deg, #fffdf9 0%, #fdfbf7 100%);
+      border: 2px solid rgba(197, 160, 89, 0.65);
+    }
+
+    .mushaf-frame::before {
+      content: "";
+      position: absolute;
+      inset: 8px;
+      border: 1px solid rgba(15, 81, 50, 0.16);
+      border-radius: 1rem;
+      pointer-events: none;
+    }
+
+    .quran-text {
+      font-family: "KFGQPC Uthmanic Script HAFS", "Amiri Quran", "Amiri", serif;
+      line-height: 2.35;
+      letter-spacing: 0;
+    }
+
+    /* Ayah end ornament */
+    .ayah-marker {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 1.95rem;
+      height: 1.95rem;
+      padding: 0 0.25rem;
+      border-radius: 9999px;
+      border: 1.5px solid #c5a059;
+      background-color: #f8f1e2;
+      color: #0f5132;
+      font-family: "Amiri", serif;
+      font-size: 0.92rem;
+      font-weight: 700;
+      margin: 0 0.35rem;
+      vertical-align: middle;
+      box-shadow: inset 0 0 0 2px #fffdf9;
+    }
+
+    /* Blank slot styling */
+    .blank-slot {
+      transition: all 0.22s ease;
+      cursor: pointer;
+    }
+
+    .blank-slot:hover {
+      background-color: #f7eed9;
+      border-color: #c5a059;
+    }
+
+    .blank-slot.active {
+      background-color: #f6ecd6;
+      border-color: #0f5132;
+      box-shadow: 0 0 0 3px rgba(15, 81, 50, 0.18);
+    }
+
+    /* Reveal animation for correctly filled ayah */
+    @keyframes popIn {
+      0% {
+        opacity: 0;
+        transform: scale(0.96) translateY(4px);
+        background-color: #bbf7d0;
+      }
+      60% {
+        opacity: 1;
+        transform: scale(1.01) translateY(0);
+        background-color: #d1fae5;
+      }
+      100% {
+        opacity: 1;
+        transform: scale(1);
+        background-color: #ecfdf5;
+      }
+    }
+
+    .ayah-revealed {
+      animation: popIn 0.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* Error shake animation */
+    @keyframes shakeX {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-7px); }
+      40% { transform: translateX(7px); }
+      60% { transform: translateX(-5px); }
+      80% { transform: translateX(5px); }
+    }
+
+    .shake-error {
+      animation: shakeX 0.4s ease-in-out;
+      border-color: #dc2626 !important;
+      background-color: #fef2f2 !important;
+      color: #991b1b !important;
+    }
+
+    .option-card {
+      transition: all 0.22s ease;
+    }
+
+    .option-card:not(.completed):hover {
+      transform: translateY(-2px);
+      border-color: #c5a059;
+      box-shadow: 0 8px 20px -8px rgba(15, 81, 50, 0.18);
+    }
+
+    /* Custom subtle scrollbar */
+    .custom-scroll::-webkit-scrollbar {
+      width: 6px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background-color: rgba(197, 160, 89, 0.45);
+      border-radius: 999px;
+    }
+
+    @keyframes toastIn {
+      from { opacity: 0; transform: translate(-50%, 14px); }
+      to { opacity: 1; transform: translate(-50%, 0); }
+    }
+    .toast-show {
+      animation: toastIn 0.25s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Top Navigation Header -->
+  <header class="sticky top-0 z-30 bg-emeraldDeep/95 backdrop-blur-md text-white shadow-lg border-b border-goldWarm/40">
+    <div class="max-w-7xl mx-auto px-3 sm:px-5 py-3 space-y-2.5">
+
+      <!-- Row 1: Brand + Page Navigation + Surah Dropdown -->
+      <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-2.5">
+        <!-- Brand -->
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5">
+            <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-goldWarm/20 border border-goldWarm/60 flex items-center justify-center shrink-0">
+              <svg class="w-5 h-5 sm:w-6 sm:h-6 text-goldSoft" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+              </svg>
+            </div>
+            <div>
+              <h1 class="text-sm sm:text-base font-bold leading-tight">مصحف تعاملی حفظ قرآن کریم</h1>
+              <p class="text-[11px] text-emeraldSoft/80">۶۰۴ صفحه کامل با رسم‌الخط عثمانی (عثمان طاها)</p>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            onclick="toggleSound()"
+            title="قطع/وصل صدا"
+            class="xl:hidden p-2 rounded-lg bg-white/10 hover:bg-white/20 border border-white/15 transition"
+          >
+            <svg id="soundOnMobile" class="w-4 h-4 text-goldSoft" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM15.54 8.46a5 5 0 010 7.07M19.07 4.93a10 10 0 010 14.14" />
+            </svg>
+            <svg id="soundOffMobile" class="w-4 h-4 text-white/50 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM23 9l-6 6M17 9l6 6" />
+            </svg>
+          </button>
+        </div>
+
+        <!-- Navigation Controls -->
+        <div class="flex flex-wrap items-center gap-2">
+          <!-- Surah Jump Dropdown -->
+          <div class="relative flex-1 sm:flex-none min-w-[165px]">
+            <select
+              id="surahSelect"
+              onchange="jumpToSurah(this.value)"
+              class="w-full bg-white/10 hover:bg-white/15 text-white text-xs sm:text-sm rounded-xl border border-white/20 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-goldWarm/60"
+            >
+              <option value="" class="text-inkDark">در حال بارگذاری سوره‌ها...</option>
+            </select>
+          </div>
+
+          <!-- Prev / Page Input / Next -->
+          <div class="flex items-center gap-1.5 bg-white/10 p-1 rounded-xl border border-white/15">
+            <button
+              type="button"
+              id="prevPageBtn"
+              onclick="goToPage(currentPage - 1)"
+              class="px-2.5 py-1.5 rounded-lg text-xs font-bold hover:bg-white/15 disabled:opacity-40 transition"
+              title="صفحه قبل"
+            >
+              صفحه قبل
+            </button>
+
+            <form onsubmit="handlePageInputSubmit(event)" class="flex items-center gap-1 px-1">
+              <input
+                id="pageNumberInput"
+                type="number"
+                min="1"
+                max="604"
+                value="1"
+                class="w-14 text-center bg-white text-emeraldDeep font-bold text-xs sm:text-sm rounded-lg py-1 focus:outline-none focus:ring-2 focus:ring-goldWarm"
+                aria-label="شماره صفحه"
+              />
+              <span class="text-[11px] text-emeraldSoft/80">/ ۶۰۴</span>
+            </form>
+
+            <button
+              type="button"
+              id="nextPageBtn"
+              onclick="goToPage(currentPage + 1)"
+              class="px-2.5 py-1.5 rounded-lg text-xs font-bold hover:bg-white/15 disabled:opacity-40 transition"
+              title="صفحه بعد"
+            >
+              صفحه بعد
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Row 2: Progress + Difficulty + Restart + Sound -->
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-2.5 pt-2 border-t border-white/10">
+        <!-- Progress -->
+        <div class="flex items-center gap-3 flex-1">
+          <div class="flex-1 max-w-xs">
+            <div class="flex items-center justify-between text-[11px] mb-1">
+              <span class="text-emeraldSoft/90">پیشرفت صفحه <strong id="headerPageLabel">۱</strong></span>
+              <span id="progressText" class="font-bold text-goldSoft">۰ از ۴ آیه</span>
+            </div>
+            <div class="w-full h-2 bg-white/15 rounded-full overflow-hidden">
+              <div
+                id="progressBar"
+                class="h-full bg-gradient-to-l from-goldWarm to-amber-300 rounded-full transition-all duration-500"
+                style="width: 0%"
+              ></div>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-1.5 text-[11px] sm:text-xs">
+            <span class="bg-emerald-500/20 border border-emerald-300/30 px-2 py-1 rounded-lg">
+              درست: <strong id="correctCount" class="text-emerald-200">۰</strong>
+            </span>
+            <span class="bg-rose-500/20 border border-rose-300/30 px-2 py-1 rounded-lg">
+              خطا: <strong id="wrongCount" class="text-rose-200">۰</strong>
+            </span>
+          </div>
+        </div>
+
+        <!-- Difficulty & Actions -->
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="inline-flex bg-white/10 p-0.5 rounded-xl border border-white/15">
+            <button type="button" data-level="easy" onclick="changeDifficulty('easy')" class="level-btn px-2.5 py-1 rounded-lg text-xs transition">
+              آسان (۲)
+            </button>
+            <button type="button" data-level="medium" onclick="changeDifficulty('medium')" class="level-btn px-2.5 py-1 rounded-lg text-xs transition">
+              متوسط (۴)
+            </button>
+            <button type="button" data-level="hard" onclick="changeDifficulty('hard')" class="level-btn px-2.5 py-1 rounded-lg text-xs transition">
+              سخت (۶)
+            </button>
+          </div>
+
+          <button
+            type="button"
+            onclick="setupExerciseForCurrentPage()"
+            class="inline-flex items-center gap-1 bg-goldWarm hover:bg-amber-600 text-emeraldDeep font-bold text-xs px-3 py-1.5 rounded-xl shadow transition active:scale-95"
+          >
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+            شروع مجدد صفحه
+          </button>
+
+          <button
+            type="button"
+            onclick="toggleSound()"
+            title="قطع/وصل صدا"
+            class="hidden xl:inline-flex p-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 transition"
+          >
+            <svg id="soundOnDesktop" class="w-4 h-4 text-goldSoft" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM15.54 8.46a5 5 0 010 7.07M19.07 4.93a10 10 0 010 14.14" />
+            </svg>
+            <svg id="soundOffDesktop" class="w-4 h-4 text-white/50 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM23 9l-6 6M17 9l6 6" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Mobile Tab Switcher -->
+  <div class="lg:hidden sticky top-[180px] sm:top-[142px] z-20 bg-[#f4f0e8]/95 backdrop-blur px-3 pt-2.5 pb-2 border-b border-goldWarm/20">
+    <div class="grid grid-cols-2 gap-2 bg-white/85 p-1 rounded-xl border border-goldWarm/30 shadow-sm">
+      <button
+        id="tabQuranBtn"
+        type="button"
+        onclick="switchMobileTab('quran')"
+        class="py-2 rounded-lg text-xs sm:text-sm font-bold transition bg-emeraldDeep text-white shadow"
+      >
+        صفحه قرآن
+      </button>
+      <button
+        id="tabOptionsBtn"
+        type="button"
+        onclick="switchMobileTab('options')"
+        class="py-2 rounded-lg text-xs sm:text-sm font-bold transition text-emeraldDeep hover:bg-emeraldSoft flex items-center justify-center gap-1.5"
+      >
+        بانک آیات
+        <span id="mobileRemainingBadge" class="text-[11px] px-2 py-0.5 rounded-full bg-goldSoft text-emeraldDeep">۴</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Main Workspace -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-5 py-5 sm:py-6">
+
+    <!-- Loading Spinner Overlay -->
+    <div id="loadingState" class="hidden flex-col items-center justify-center py-24 text-center">
+      <div class="w-12 h-12 rounded-full border-4 border-goldSoft border-t-emeraldDeep animate-spin mb-4"></div>
+      <p class="text-sm font-bold text-emeraldDeep">در حال دریافت صفحه <span id="loadingPageNum">۱</span> از سرور AlQuran Cloud...</p>
+      <p class="text-xs text-inkDark/60 mt-1">دریافت متن با رسم‌الخط عثمانی و آیات انحرافی از صفحات مجاور</p>
+    </div>
+
+    <!-- Error State -->
+    <div id="errorState" class="hidden max-w-lg mx-auto my-12 bg-paperCard border border-rose-200 rounded-2xl p-6 text-center shadow-sm">
+      <div class="w-12 h-12 mx-auto rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center mb-3">
+        <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+        </svg>
+      </div>
+      <h3 class="text-base font-bold text-rose-800 mb-1">خطا در ارتباط با سرور قرآن</h3>
+      <p id="errorMessage" class="text-xs sm:text-sm text-inkDark/75 mb-4">لطفاً اتصال اینترنت خود را بررسی کرده و دوباره تلاش کنید.</p>
+      <button
+        type="button"
+        onclick="loadPage(currentPage)"
+        class="bg-emeraldDeep hover:bg-emeraldMid text-white font-bold text-sm px-5 py-2.5 rounded-xl transition shadow"
+      >
+        تلاش مجدد
+      </button>
+    </div>
+
+    <!-- Active Split View -->
+    <div id="workspaceGrid" class="hidden">
+      <!-- Hint banner -->
+      <div class="mb-4 bg-paperCard border border-goldWarm/35 rounded-2xl px-4 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 shadow-sm">
+        <p class="text-xs sm:text-sm text-inkDark/85">
+          <span class="font-bold text-emeraldDeep">راهنما:</span>
+          ابتدا روی یک جای خالی در صفحه قرآن کلیک کنید (یا مستقیم از ستون چپ گزینه درست را بزنید) تا در جای خودش قرار گیرد.
+        </p>
+        <div id="activeSlotHint" class="hidden text-xs font-bold text-emeraldDeep bg-emeraldSoft border border-emeraldDeep/15 px-3 py-1 rounded-xl shrink-0">
+          جای خالی فعال: <span id="activeSlotLabel"></span>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 items-start">
+
+        <!-- Right Column: Mushaf Page -->
+        <section id="quranPanel" class="lg:col-span-7">
+          <div class="mushaf-frame rounded-2xl shadow-mushaf p-5 sm:p-8">
+            <!-- Page Meta Bar (Surah & Juz) -->
+            <div class="flex items-center justify-between gap-2 text-xs sm:text-sm font-bold text-emeraldDeep pb-3 mb-5 border-b border-goldWarm/35">
+              <span id="pageSurahNames" class="bg-goldSoft/65 px-3 py-1 rounded-lg border border-goldWarm/40">—</span>
+              <span id="pageJuzInfo" class="bg-emeraldSoft px-3 py-1 rounded-lg border border-emeraldDeep/15">جزء ۱</span>
+            </div>
+
+            <!-- Ayahs List -->
+            <div id="quranAyahsContainer" class="space-y-3 sm:space-y-4">
+              <!-- Populated dynamically -->
+            </div>
+
+            <!-- Mushaf Footer Page Number -->
+            <div class="mt-7 pt-3 border-t border-goldWarm/30 flex items-center justify-center">
+              <span class="inline-flex items-center justify-center px-5 py-1 rounded-full bg-goldSoft/60 border border-goldWarm/50 text-xs sm:text-sm font-bold text-emeraldDeep">
+                صفحه <span id="mushafPageNumber" class="mx-1">۱</span> از ۶۰۴
+              </span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Left Column: Shuffled Options Bank -->
+        <aside id="optionsPanel" class="lg:col-span-5 lg:sticky lg:top-32 hidden lg:block">
+          <div class="bg-paperCard rounded-2xl border border-goldWarm/40 shadow-mushaf p-5">
+            <div class="flex items-center justify-between gap-2 pb-3 mb-4 border-b border-goldWarm/25">
+              <div>
+                <h2 class="text-base font-bold text-emeraldDeep">بانک آیات</h2>
+                <p class="text-[11px] text-inkDark/65 mt-0.5">آیات حذف‌شده همین صفحه + آیات انحرافی از صفحات مجاور</p>
+              </div>
+              <span
+                id="remainingBadge"
+                class="text-xs font-bold bg-emeraldSoft text-emeraldDeep border border-emeraldDeep/15 px-3 py-1 rounded-full shrink-0"
+              >
+                ۴ باقی‌مانده
+              </span>
+            </div>
+
+            <div id="optionsList" class="space-y-3 max-h-[66vh] overflow-y-auto custom-scroll pl-1">
+              <!-- Populated dynamically -->
+            </div>
+          </div>
+        </aside>
+
+      </div>
+    </div>
+  </main>
+
+  <!-- Toast Notification -->
+  <div
+    id="toast"
+    class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 hidden px-5 py-3 rounded-2xl shadow-xl border text-xs sm:text-sm font-bold flex items-center gap-2 max-w-[92vw] text-center"
+    role="status"
+    aria-live="polite"
+  >
+    <span id="toastIcon"></span>
+    <span id="toastMessage"></span>
+  </div>
+
+  <!-- Completion Modal -->
+  <div
+    id="completionModal"
+    class="fixed inset-0 z-50 hidden items-center justify-center bg-emeraldDeep/60 backdrop-blur-sm p-4"
+  >
+    <div class="bg-paperCard rounded-3xl border-2 border-goldWarm shadow-2xl max-w-md w-full p-7 text-center">
+      <div class="w-16 h-16 mx-auto rounded-2xl bg-emeraldSoft border border-emeraldDeep/20 flex items-center justify-center mb-4">
+        <svg class="w-9 h-9 text-emeraldDeep" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+      </div>
+      <h3 class="text-2xl font-extrabold text-emeraldDeep mb-2">احسنت! صفحه کامل شد</h3>
+      <p class="text-sm text-inkDark/80 leading-relaxed mb-5">
+        تمام جاهای خالی <strong class="text-emeraldDeep">صفحه <span id="modalPageNum">۱</span></strong> را با موفقیت پر کردید.
+      </p>
+
+      <div class="grid grid-cols-2 gap-3 mb-6">
+        <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-3">
+          <div class="text-xs text-emerald-700 mb-1">پاسخ درست</div>
+          <div id="finalCorrect" class="text-xl font-extrabold text-emerald-800">۰</div>
+        </div>
+        <div class="bg-rose-50 border border-rose-200 rounded-2xl p-3">
+          <div class="text-xs text-rose-700 mb-1">تعداد خطا</div>
+          <div id="finalWrong" class="text-xl font-extrabold text-rose-800">۰</div>
+        </div>
+      </div>
+
+      <div class="flex flex-col sm:flex-row gap-2.5">
+        <button
+          type="button"
+          id="modalNextPageBtn"
+          onclick="goToNextPageFromModal()"
+          class="flex-1 bg-emeraldDeep hover:bg-emeraldMid text-white font-bold py-3 px-4 rounded-xl transition shadow"
+        >
+          رفتن به صفحه بعد
+        </button>
+        <button
+          type="button"
+          onclick="closeModalAndRestart()"
+          class="flex-1 bg-goldSoft hover:bg-goldWarm/30 text-emeraldDeep font-bold py-3 px-4 rounded-xl border border-goldWarm/40 transition"
+        >
+          تمرین مجدد صفحه
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const API_BASE = "https://api.alquran.cloud/v1";
+
+    // Application state
+    let currentPage = 1;
+    let difficulty = "medium"; // easy: 2, medium: 4, hard: 6
+    let pageAyahs = [];
+    let distractorPool = [];
+    let missingNumbers = new Set(); // Uses global ayah.number (unique across Quran)
+    let solvedNumbers = new Set();
+    let options = [];
+    let activeSlotNumber = null;
+    let correctCount = 0;
+    let wrongCount = 0;
+    let soundEnabled = true;
+    let toastTimer = null;
+
+    // Simple in-memory cache so revisiting pages is instant
+    const pageCache = new Map();
+
+    // Approximate starting page map fallback if needed (API gives exact starting page via /ayah/{surah}:1/quran-uthmani)
+    let surahsList = [];
+
+    // Convert digits to Persian
+    function toFa(num) {
+      const map = ["۰", "۱", "۲", "۳", "۴", "۵", "۶", "۷", "۸", "۹"];
+      return String(num).replace(/\d/g, (d) => map[d]);
+    }
+
+    function shuffle(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function getMissingTargetCount() {
+      const desired = difficulty === "easy" ? 2 : difficulty === "hard" ? 6 : 4;
+      // Ensure we never hide all ayahs if a page has very few (e.g. short surah pages)
+      return Math.min(desired, Math.max(1, pageAyahs.length - 1));
+    }
+
+    // Gentle synthesized sound via Tone.js
+    function playTone(type) {
+      if (!soundEnabled || typeof Tone === "undefined") return;
+      try {
+        if (Tone.context.state !== "running") Tone.start();
+        const synth = new Tone.Synth({
+          oscillator: { type: type === "error" ? "triangle" : "sine" },
+          envelope: { attack: 0.01, decay: 0.16, sustain: 0.05, release: 0.3 }
+        }).toDestination();
+        synth.volume.value = -11;
+
+        if (type === "success") {
+          synth.triggerAttackRelease("E5", "16n");
+          setTimeout(() => synth.triggerAttackRelease("A5", "8n"), 95);
+        } else if (type === "error") {
+          synth.triggerAttackRelease("D3", "8n");
+        } else if (type === "win") {
+          synth.triggerAttackRelease("C5", "16n");
+          setTimeout(() => synth.triggerAttackRelease("E5", "16n"), 120);
+          setTimeout(() => synth.triggerAttackRelease("G5", "16n"), 240);
+          setTimeout(() => synth.triggerAttackRelease("C6", "4n"), 360);
+        }
+      } catch (e) {}
+    }
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      ["soundOnMobile", "soundOnDesktop"].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) el.classList.toggle("hidden", !soundEnabled);
+      });
+      ["soundOffMobile", "soundOffDesktop"].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) el.classList.toggle("hidden", soundEnabled);
+      });
+      showToast(soundEnabled ? "افکت صوتی فعال شد" : "افکت صوتی قطع شد", "info");
+    }
+
+    function showToast(message, type = "success") {
+      const toast = document.getElementById("toast");
+      const icon = document.getElementById("toastIcon");
+      const msg = document.getElementById("toastMessage");
+
+      msg.textContent = message;
+      toast.className =
+        "fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-2xl shadow-xl border text-xs sm:text-sm font-bold flex items-center gap-2 max-w-[92vw] text-center toast-show ";
+
+      if (type === "success") {
+        toast.className += "bg-emeraldDeep text-white border-goldWarm/60";
+        icon.textContent = "✓";
+      } else if (type === "error") {
+        toast.className += "bg-rose-700 text-white border-rose-400";
+        icon.textContent = "!";
+      } else {
+        toast.className += "bg-paperCard text-emeraldDeep border-goldWarm/50";
+        icon.textContent = "•";
+      }
+
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.add("hidden"), 2300);
+    }
+
+    function switchMobileTab(tab) {
+      const quranPanel = document.getElementById("quranPanel");
+      const optionsPanel = document.getElementById("optionsPanel");
+      const tabQuranBtn = document.getElementById("tabQuranBtn");
+      const tabOptionsBtn = document.getElementById("tabOptionsBtn");
+
+      if (tab === "quran") {
+        quranPanel.classList.remove("hidden");
+        optionsPanel.classList.add("hidden");
+        tabQuranBtn.className = "py-2 rounded-lg text-xs sm:text-sm font-bold transition bg-emeraldDeep text-white shadow";
+        tabOptionsBtn.className = "py-2 rounded-lg text-xs sm:text-sm font-bold transition text-emeraldDeep hover:bg-emeraldSoft flex items-center justify-center gap-1.5";
+      } else {
+        quranPanel.classList.add("hidden");
+        optionsPanel.classList.remove("hidden");
+        tabOptionsBtn.className = "py-2 rounded-lg text-xs sm:text-sm font-bold transition bg-emeraldDeep text-white shadow flex items-center justify-center gap-1.5";
+        tabQuranBtn.className = "py-2 rounded-lg text-xs sm:text-sm font-bold transition text-emeraldDeep hover:bg-emeraldSoft";
+      }
+    }
+
+    function updateDifficultyButtons() {
+      document.querySelectorAll(".level-btn").forEach((btn) => {
+        const active = btn.dataset.level === difficulty;
+        btn.className = active
+          ? "level-btn px-2.5 py-1 rounded-lg text-xs font-bold transition bg-goldWarm text-emeraldDeep shadow"
+          : "level-btn px-2.5 py-1 rounded-lg text-xs font-medium transition text-white/85 hover:bg-white/15";
+      });
+    }
+
+    function changeDifficulty(level) {
+      difficulty = level;
+      updateDifficultyButtons();
+      if (pageAyahs.length > 0) {
+        setupExerciseForCurrentPage();
+      }
+    }
+
+    // Fetch list of 114 surahs from API
+    async function loadSurahList() {
+      const select = document.getElementById("surahSelect");
+      try {
+        const res = await fetch(`${API_BASE}/surah`);
+        if (!res.ok) throw new Error("Failed to fetch surah list");
+        const json = await res.json();
+        surahsList = json.data || [];
+
+        select.innerHTML = `<option value="" class="text-inkDark">پرش سریع به سوره...</option>`;
+        surahsList.forEach((s) => {
+          const opt = document.createElement("option");
+          opt.value = s.number;
+          opt.className = "text-inkDark";
+          opt.textContent = `${toFa(s.number)}. ${s.name}`;
+          select.appendChild(opt);
+        });
+      } catch (err) {
+        select.innerHTML = `<option value="" class="text-inkDark">خطا در دریافت لیست سوره‌ها</option>`;
+      }
+    }
+
+    // Jump to the first page of selected surah
+    async function jumpToSurah(surahNumber) {
+      if (!surahNumber) return;
+      try {
+        const res = await fetch(`${API_BASE}/ayah/${surahNumber}:1/quran-uthmani`);
+        if (!res.ok) throw new Error("Failed to get surah start page");
+        const json = await res.json();
+        const startPage = json.data.page;
+        if (startPage) {
+          goToPage(startPage);
+        }
+      } catch (err) {
+        showToast("خطا در پیدا کردن صفحه شروع سوره", "error");
+      }
+    }
+
+    // Fetch a single page (with caching)
+    async function fetchPageAyahs(pageNum) {
+      if (pageNum < 1 || pageNum > 604) return [];
+      if (pageCache.has(pageNum)) {
+        return pageCache.get(pageNum);
+      }
+      const res = await fetch(`${API_BASE}/page/${pageNum}/quran-uthmani`);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const json = await res.json();
+      const ayahs = (json.data && json.data.ayahs) ? json.data.ayahs : [];
+      pageCache.set(pageNum, ayahs);
+      return ayahs;
+    }
+
+    function setLoading(isLoading, pageNum = currentPage) {
+      const loading = document.getElementById("loadingState");
+      const error = document.getElementById("errorState");
+      const workspace = document.getElementById("workspaceGrid");
+      document.getElementById("loadingPageNum").textContent = toFa(pageNum);
+
+      if (isLoading) {
+        loading.classList.remove("hidden");
+        loading.classList.add("flex");
+        error.classList.add("hidden");
+        workspace.classList.add("hidden");
+      } else {
+        loading.classList.add("hidden");
+        loading.classList.remove("flex");
+      }
+    }
+
+    function showErrorState(msg) {
+      setLoading(false);
+      document.getElementById("workspaceGrid").classList.add("hidden");
+      const errEl = document.getElementById("errorState");
+      errEl.classList.remove("hidden");
+      document.getElementById("errorMessage").textContent = msg;
+    }
+
+    // Load target page + neighboring page ayahs for smart distractors
+    async function loadPage(pageNum) {
+      const validPage = Math.max(1, Math.min(604, Number(pageNum) || 1));
+      currentPage = validPage;
+      document.getElementById("pageNumberInput").value = validPage;
+      document.getElementById("headerPageLabel").textContent = toFa(validPage);
+      document.getElementById("mushafPageNumber").textContent = toFa(validPage);
+      document.getElementById("prevPageBtn").disabled = validPage <= 1;
+      document.getElementById("nextPageBtn").disabled = validPage >= 604;
+
+      setLoading(true, validPage);
+
+      try {
+        const mainAyahs = await fetchPageAyahs(validPage);
+        if (!mainAyahs.length) throw new Error("صفحه یافت نشد");
+
+        // Fetch adjacent pages for smart distractors
+        const adjPages = [];
+        if (validPage < 604) adjPages.push(validPage + 1);
+        if (validPage > 1) adjPages.push(validPage - 1);
+
+        const adjResults = await Promise.allSettled(adjPages.map((p) => fetchPageAyahs(p)));
+        const adjAyahs = adjResults
+          .filter((r) => r.status === "fulfilled")
+          .flatMap((r) => r.value);
+
+        pageAyahs = mainAyahs;
+        distractorPool = adjAyahs;
+
+        setLoading(false);
+        document.getElementById("workspaceGrid").classList.remove("hidden");
+        setupExerciseForCurrentPage();
+      } catch (err) {
+        showErrorState("امکان دریافت اطلاعات این صفحه از سرور وجود ندارد. لطفاً اینترنت خود را بررسی کرده و دوباره تلاش کنید.");
+      }
+    }
+
+    function goToPage(pageNum) {
+      const target = Math.max(1, Math.min(604, Number(pageNum) || 1));
+      if (target === currentPage && pageAyahs.length > 0) return;
+      loadPage(target);
+    }
+
+    function handlePageInputSubmit(e) {
+      e.preventDefault();
+      const val = parseInt(document.getElementById("pageNumberInput").value, 10);
+      if (isNaN(val) || val < 1 || val > 604) {
+        showToast("لطفاً عددی بین ۱ تا ۶۰۴ وارد کنید", "error");
+        return;
+      }
+      goToPage(val);
+    }
+
+    // Prepare random blanks and shuffled options bank for the loaded page
+    function setupExerciseForCurrentPage() {
+      const targetCount = getMissingTargetCount();
+      const shuffled = shuffle(pageAyahs);
+      missingNumbers = new Set(shuffled.slice(0, targetCount).map((a) => a.number));
+      solvedNumbers = new Set();
+      activeSlotNumber = null;
+      correctCount = 0;
+      wrongCount = 0;
+
+      // Update Surah & Juz header metadata
+      const surahNames = [...new Set(pageAyahs.map((a) => a.surah.name))];
+      document.getElementById("pageSurahNames").textContent = surahNames.join(" • ");
+      const juzList = [...new Set(pageAyahs.map((a) => toFa(a.juz)))];
+      document.getElementById("pageJuzInfo").textContent = `جزء ${juzList.join(" و ")}`;
+
+      // Build missing options
+      const missingOpts = pageAyahs
+        .filter((a) => missingNumbers.has(a.number))
+        .map((a) => ({
+          id: a.number,
+          numberInSurah: a.numberInSurah,
+          text: a.text,
+          isDistractor: false
+        }));
+
+      // Pick 3 or 4 distractors from adjacent pages (exclude any exact same text)
+      const currentTexts = new Set(pageAyahs.map((a) => a.text));
+      const candidateDistractors = shuffle(distractorPool.filter((a) => !currentTexts.has(a.text)));
+      const distractorCount = difficulty === "easy" ? 3 : 4;
+      const chosenDistractors = candidateDistractors.slice(0, distractorCount).map((a, idx) => ({
+        id: `d-${a.number}-${idx}`,
+        text: a.text,
+        isDistractor: true
+      }));
+
+      options = shuffle([...missingOpts, ...chosenDistractors]);
+
+      updateActiveSlotHint();
+      renderQuran();
+      renderOptions();
+      updateStats();
+    }
+
+    function selectSlot(globalNumber) {
+      if (solvedNumbers.has(globalNumber)) return;
+      activeSlotNumber = activeSlotNumber === globalNumber ? null : globalNumber;
+      renderQuran();
+      updateActiveSlotHint();
+    }
+
+    function updateActiveSlotHint() {
+      const hint = document.getElementById("activeSlotHint");
+      const label = document.getElementById("activeSlotLabel");
+      if (activeSlotNumber !== null) {
+        const ayah = pageAyahs.find((a) => a.number === activeSlotNumber);
+        if (ayah) {
+          hint.classList.remove("hidden");
+          label.textContent = `${ayah.surah.name} - آیه ${toFa(ayah.numberInSurah)}`;
+          return;
+        }
+      }
+      hint.classList.add("hidden");
+    }
+
+    function renderQuran(newlyRevealedNumber = null) {
+      const container = document.getElementById("quranAyahsContainer");
+      container.innerHTML = "";
+
+      let lastSurahNumber = null;
+
+      pageAyahs.forEach((ayah) => {
+        // Show Surah divider banner if a new surah begins on this page
+        if (ayah.surah.number !== lastSurahNumber) {
+          lastSurahNumber = ayah.surah.number;
+          if (ayah.numberInSurah === 1) {
+            const banner = document.createElement("div");
+            banner.className = "text-center my-4 py-2 px-4 rounded-xl bg-gradient-to-l from-goldSoft/40 via-goldSoft to-goldSoft/40 border border-goldWarm/45";
+            banner.innerHTML = `
+              <div class="quran-text text-xl sm:text-2xl font-bold text-emeraldDeep">${ayah.surah.name}</div>
+              ${ayah.surah.number !== 1 && ayah.surah.number !== 9 ? `<div class="quran-text text-lg sm:text-xl text-emeraldDeep/90 mt-0.5">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div>` : ""}
+            `;
+            container.appendChild(banner);
+          }
+        }
+
+        const isMissing = missingNumbers.has(ayah.number);
+        const isSolved = solvedNumbers.has(ayah.number);
+        const isActive = activeSlotNumber === ayah.number;
+
+        if (isMissing && !isSolved) {
+          const slot = document.createElement("button");
+          slot.type = "button";
+          slot.id = `slot-${ayah.number}`;
+          slot.onclick = () => selectSlot(ayah.number);
+          slot.className = `blank-slot w-full text-right rounded-2xl border-2 border-dashed px-4 py-3.5 flex items-center justify-between gap-3 ${
+            isActive ? "active" : "border-goldWarm/65 bg-goldSoft/30"
+          }`;
+
+          slot.innerHTML = `
+            <div class="flex items-center gap-3">
+              <span class="ayah-marker shrink-0">${toFa(ayah.numberInSurah)}</span>
+              <span class="text-xs sm:text-sm font-medium ${isActive ? "text-emeraldDeep" : "text-inkDark/65"}">
+                ${isActive ? `آیه ${toFa(ayah.numberInSurah)} را از بانک آیات انتخاب کنید...` : `جای خالی آیه ${toFa(ayah.numberInSurah)}`}
+              </span>
+            </div>
+            <span class="text-[11px] px-2.5 py-1 rounded-lg ${isActive ? "bg-emeraldDeep text-white" : "bg-white/85 text-emeraldDeep border border-goldWarm/30"}">
+              ${isActive ? "فعال" : "انتخاب"}
+            </span>
+          `;
+          container.appendChild(slot);
+        } else {
+          const el = document.createElement("div");
+          el.id = `ayah-${ayah.number}`;
+          const highlight =
+            newlyRevealedNumber === ayah.number
+              ? "ayah-revealed border border-emerald-300 bg-emerald-50/90 px-4 py-2.5 rounded-2xl"
+              : isSolved
+              ? "border border-emerald-200/80 bg-emerald-50/60 px-4 py-2.5 rounded-2xl"
+              : "px-2 py-1";
+
+          el.className = `quran-text text-xl sm:text-2xl md:text-[1.6rem] text-inkDark transition ${highlight}`;
+          el.innerHTML = `
+            <span>${ayah.text}</span>
+            <span class="ayah-marker">${toFa(ayah.numberInSurah)}</span>
+          `;
+          container.appendChild(el);
+        }
+      });
+    }
+
+    function renderOptions() {
+      const list = document.getElementById("optionsList");
+      list.innerHTML = "";
+
+      options.forEach((opt) => {
+        const isCompleted = !opt.isDistractor && solvedNumbers.has(opt.id);
+        const card = document.createElement("button");
+        card.type = "button";
+        card.disabled = isCompleted;
+        card.onclick = () => handleOptionClick(opt, card);
+
+        card.className = isCompleted
+          ? "option-card completed w-full text-right rounded-2xl border border-emerald-200 bg-emerald-50/70 px-4 py-3 opacity-55 cursor-default flex items-center justify-between gap-3"
+          : "option-card w-full text-right rounded-2xl border border-goldWarm/40 bg-white px-4 py-3 shadow-sm flex items-center justify-between gap-3 cursor-pointer";
+
+        card.innerHTML = `
+          <span class="quran-text text-lg sm:text-xl leading-relaxed ${isCompleted ? "text-emerald-800 line-through decoration-emerald-400" : "text-inkDark"}">
+            ${opt.text}
+          </span>
+          <span class="shrink-0 w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold ${
+            isCompleted
+              ? "bg-emerald-200 text-emerald-800"
+              : "bg-goldSoft/70 text-emeraldDeep border border-goldWarm/40"
+          }">
+            ${isCompleted ? "✓" : "←"}
+          </span>
+        `;
+        list.appendChild(card);
+      });
+    }
+
+    function handleOptionClick(opt, cardEl) {
+      if (opt.isDistractor) {
+        triggerError(cardEl, "این آیه مربوط به این صفحه نیست");
+        return;
+      }
+
+      if (activeSlotNumber !== null && activeSlotNumber !== opt.id) {
+        triggerError(cardEl, "این گزینه مربوط به جای خالی فعال نیست");
+        return;
+      }
+
+      // Correct match
+      solvedNumbers.add(opt.id);
+      correctCount++;
+      if (activeSlotNumber === opt.id) {
+        activeSlotNumber = null;
+      }
+
+      playTone("success");
+      renderQuran(opt.id);
+      renderOptions();
+      updateStats();
+      updateActiveSlotHint();
+
+      const remaining = missingNumbers.size - solvedNumbers.size;
+      if (remaining > 0) {
+        showToast(`آفرین! آیه ${toFa(opt.numberInSurah)} در جای خود قرار گرفت`, "success");
+      }
+
+      if (window.innerWidth >= 1024) {
+        const revealedEl = document.getElementById(`ayah-${opt.id}`);
+        if (revealedEl) revealedEl.scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+
+      if (remaining === 0) {
+        setTimeout(() => {
+          playTone("win");
+          document.getElementById("modalPageNum").textContent = toFa(currentPage);
+          document.getElementById("finalCorrect").textContent = toFa(correctCount);
+          document.getElementById("finalWrong").textContent = toFa(wrongCount);
+          document.getElementById("modalNextPageBtn").disabled = currentPage >= 604;
+          const modal = document.getElementById("completionModal");
+          modal.classList.remove("hidden");
+          modal.classList.add("flex");
+        }, 420);
+      }
+    }
+
+    function triggerError(cardEl, message) {
+      wrongCount++;
+      updateStats();
+      playTone("error");
+      showToast(message, "error");
+
+      cardEl.classList.remove("shake-error");
+      void cardEl.offsetWidth;
+      cardEl.classList.add("shake-error");
+      setTimeout(() => cardEl.classList.remove("shake-error"), 460);
+    }
+
+    function updateStats() {
+      const total = missingNumbers.size;
+      const done = solvedNumbers.size;
+      const remaining = total - done;
+      const pct = total > 0 ? Math.round((done / total) * 100) : 0;
+
+      document.getElementById("progressText").textContent = `${toFa(done)} از ${toFa(total)} آیه`;
+      document.getElementById("progressBar").style.width = `${pct}%`;
+      document.getElementById("correctCount").textContent = toFa(correctCount);
+      document.getElementById("wrongCount").textContent = toFa(wrongCount);
+      document.getElementById("remainingBadge").textContent = `${toFa(remaining)} باقی‌مانده`;
+      document.getElementById("mobileRemainingBadge").textContent = toFa(remaining);
+    }
+
+    function closeModal() {
+      const modal = document.getElementById("completionModal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    function closeModalAndRestart() {
+      closeModal();
+      setupExerciseForCurrentPage();
+    }
+
+    function goToNextPageFromModal() {
+      closeModal();
+      if (currentPage < 604) {
+        goToPage(currentPage + 1);
+      }
+    }
+
+    // Boot application
+    window.addEventListener("DOMContentLoaded", () => {
+      updateDifficultyButtons();
+      loadSurahList();
+      loadPage(1);
+    });
+  </script>
+</body>
+</html>
