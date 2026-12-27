@@ -48,14 +48,19 @@
   <style>
     /* Uthmanic Script HAFS (خط عثمان طاها) with Amiri Quran fallback */
     @font-face {
-  font-family: 'UthmanicHafs';
-  src: url('https://cdn.jsdelivr.net/gh/nicholas-g/quran-fonts/UthmanicHafs1Ver09.ttf') format('truetype');
+  font-family: "KFGQPC HafsEx1 Uthmanic Script";
+  src:
+    url("/fonts/KFGQPC%20HafsEx1%20Uthmanic%20Script-Regular.woff2") format("woff2"),
+    url("/fonts/KFGQPC%20HafsEx1%20Uthmanic%20Script-Regular.woff") format("woff");
+  font-weight: 400;
+  font-style: normal;
   font-display: swap;
 }
-.quran-verse, .option-text {
-  font-family: 'KFGQPC Uthmanic Script HAFS', 'UthmanicHafs', 'Amiri Quran', 'Scheherazade New', serif;
-  font-size: 1.55rem;
-  line-height: 2.3;
+
+.ayah {
+  font-family: "KFGQPC HafsEx1 Uthmanic Script", serif;
+  direction: rtl;
+  unicode-bidi: isolate;
 }
 
     body {
