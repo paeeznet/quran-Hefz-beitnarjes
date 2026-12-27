@@ -48,16 +48,19 @@
   <style>
     /* Uthmanic Script HAFS (خط عثمان طاها) with Amiri Quran fallback */
     @font-face {
-  font-family: "KFGQPC Uthman Taha Naskh";
+  font-family: "Amiri Quran";
   src:
-    url("/fonts/KFGQPC%20Uthman%20Taha%20Naskh-Regular.woff2") format("woff2"),
-    url("/fonts/KFGQPC%20Uthman%20Taha%20Naskh-Regular.woff") format("woff");
+    url("/fonts/Amiri%20Quran-Regular.woff2") format("woff2"),
+    url("/fonts/Amiri%20Quran-Regular.woff") format("woff");
   font-weight: 400;
   font-style: normal;
   font-display: swap;
 }
 
-.ayah {
+.ayah,
+.quran-text,
+.verse-text,
+[data-quran="true"] {
   font-family: "Amiri Quran", serif;
   direction: rtl;
   unicode-bidi: isolate;
