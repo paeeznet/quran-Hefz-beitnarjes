@@ -46,26 +46,27 @@
   </script>
 
   <style>
-    /* Uthmanic Script HAFS (خط عثمان طاها) with Amiri Quran fallback */
-    @font-face {
-  font-family: "Amiri Quran";
-  src:
-    url("/fonts/Amiri%20Quran-Regular.woff2") format("woff2"),
-    url("/fonts/Amiri%20Quran-Regular.woff") format("woff");
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-}
+  /* Amiri Quran for Ayah display */
+  @font-face {
+    font-family: "Amiri Quran";
+    src:
+      url("/fonts/Amiri%20Quran-Regular.woff2") format("woff2"),
+      url("/fonts/Amiri%20Quran-Regular.woff") format("woff");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+  }
 
-.ayah,
-.quran-text,
-.verse-text,
-[data-quran="true"] {
-  font-family: "Amiri Quran", serif;
-  direction: rtl;
-  unicode-bidi: isolate;
-  line-height: 2.2;
-}
+  .ayah,
+  .quran-text,
+  .verse-text,
+  [data-quran="true"] {
+    font-family: "Amiri Quran", serif;
+    direction: rtl;
+    unicode-bidi: isolate;
+    line-height: 2.2;
+  }
+</style>
     body {
       background-color: #f4f0e8;
       background-image:
