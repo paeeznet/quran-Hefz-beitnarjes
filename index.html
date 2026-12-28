@@ -46,7 +46,6 @@
   </script>
 
   <style>
-  /* Amiri Quran for Ayah display */
   @font-face {
     font-family: "Amiri Quran";
     src:
@@ -57,14 +56,20 @@
     font-display: swap;
   }
 
-  .ayah,
-  .quran-text,
-  .verse-text,
-  [data-quran="true"] {
-    font-family: "Amiri Quran", serif;
-    direction: rtl;
-    unicode-bidi: isolate;
-    line-height: 2.2;
+  body {
+    background-color: #f4f0e8;
+    background-image: radial-gradient(rgba(197, 160, 89, 0.13) 1px, transparent 1px),
+      radial-gradient(rgba(15, 81, 50, 0.05) 1px, #f4f0e8 1px);
+    background-size: 32px 32px;
+    background-position: 0 0, 16px 16px;
+    color: #1c2621;
+    font-family: "Vazirmatn", sans-serif;
+  }
+
+  .quran-text {
+    font-family: "Amiri Quran", "KFGQPC Uthmanic Script HAFS", "Amiri", serif;
+    line-height: 2.35;
+    letter-spacing: 0;
   }
 </style>
     body {
